@@ -1,0 +1,122 @@
+{
+	"easycom": {
+		"autoscan": true,
+		"custom": {
+			"^uni-(.*)": "@dcloudio/uni-ui/lib/uni-$1/uni-$1.vue"
+		}
+	},
+	"lazyCodeLoading": "requiredComponents",
+	   "pages": [
+		  {
+			  "path": "pages/login/login",
+			  "style": {
+				  "navigationBarTitleText": "登录",
+				  "navigationStyle": "custom"
+			  }
+		  },
+		   {
+			   "path": "pages/identify/identify",
+			   "style": {
+				   "navigationBarTitleText": "害虫识别",
+				   "navigationStyle": "custom"
+			   }
+		   },
+		   {
+			   "path": "pages/library/library",
+			   "style": {
+				   "navigationBarTitleText": "知识库",
+				   "navigationStyle": "custom"
+			   }
+		   },
+		   {
+			   "path": "pages/user/user",
+			   "style": {
+				   "navigationBarTitleText": "我的",
+				   "navigationStyle": "custom"
+			   }
+		   }
+	   ],
+	"subPackages": [
+		{
+			"root": "subpkg",
+			"pages": [
+				{
+					"path": "camera/camera",
+					"style": {
+						"navigationBarTitleText": "拍照",
+						"navigationStyle": "custom"
+					}
+				},
+				{
+					"path": "result/result",
+					"style": {
+						"navigationBarTitleText": "识别结果",
+						"navigationStyle": "custom",
+						"app-plus": {
+							"scrollIndicator": "none"
+						}
+					}
+				},
+				{
+					"path": "history/history",
+					"style": {
+						"navigationBarTitleText": "识别记录",
+						"navigationStyle": "custom"
+					}
+				},
+				{
+					"path": "detail/detail",
+					"style": {
+						"navigationBarTitleText": " ",
+						"navigationStyle": "custom"
+					}
+				},
+				{
+					"path": "userDetail/userDetail",
+					"style": {
+						"navigationBarTitleText": "个人信息",
+						"navigationStyle": "custom"
+					}
+				}
+			]
+		}
+	],
+	"globalStyle": {
+		"navigationBarTextStyle": "black",
+		"navigationBarTitleText": "害虫识别",
+		"navigationBarBackgroundColor": "#F8F8F8",
+		"backgroundColor": "#F8F8F8"
+	},
+	"networkTimeout": {
+		"request": 120000,
+		"connectSocket": 120000,
+		"uploadFile": 120000,
+		"downloadFile": 120000
+	},
+	   "tabBar": {
+		   "color": "#888888",
+		   "selectedColor": "#42d392",
+		   "backgroundColor": "#ffffff",
+		   "borderStyle": "black",
+		   "list": [
+			   {
+				   "pagePath": "pages/identify/identify",
+				   "text": "识别",
+				   "iconPath": "static/icon-identify.png",
+				   "selectedIconPath": "static/icon-identify-selected.png"
+			   },
+			   {
+				   "pagePath": "pages/library/library",
+				   "text": "知识库",
+				   "iconPath": "static/icon-library.png",
+				   "selectedIconPath": "static/icon-library-selected.png"
+			   },
+			   {
+				   "pagePath": "pages/user/user",
+				   "text": "我的",
+				   "iconPath": "static/icon-user.png",
+				   "selectedIconPath": "static/icon-user-selected.png"
+			   }
+		   ]
+	   }
+}

@@ -1,0 +1,539 @@
+{
+  "info": {
+    "_postman_id": "d3f1a7b8-9c0d-4ef1-b65c-3a3d21f5e9b7",
+    "name": "Pests API",
+    "description": "Postman collection for the pests project. Update collection variables such as baseUrl, fastapiBaseUrl, imageFile, and avatarFile before use.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8081",
+      "type": "string"
+    },
+    {
+      "key": "fastapiBaseUrl",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "speciesId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "taxonomyId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "keyword",
+      "value": "Cnaphalocrocis",
+      "type": "string"
+    },
+    {
+      "key": "username",
+      "value": "admin",
+      "type": "string"
+    },
+    {
+      "key": "password",
+      "value": "123456",
+      "type": "string"
+    },
+    {
+      "key": "imageFile",
+      "value": "C:/path/to/test.jpg",
+      "type": "string"
+    },
+    {
+      "key": "avatarFile",
+      "value": "C:/path/to/avatar.png",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Spring Boot - Home",
+      "item": [
+        {
+          "name": "Home",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/",
+            "description": "Get the home page welcome text."
+          },
+          "response": []
+        },
+        {
+          "name": "Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/status",
+            "description": "Get backend status."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Spring Boot - Auth",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/auth/login",
+            "description": "User login."
+          },
+          "response": []
+        },
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"new_user\",\n  \"password\": \"123456\",\n  \"confirmPassword\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/auth/register",
+            "description": "User registration."
+          },
+          "response": []
+        },
+        {
+          "name": "Upload Avatar",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": "{{avatarFile}}"
+                },
+                {
+                  "key": "userName",
+                  "type": "text",
+                  "value": "{{username}}"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/auth/uploadavatar",
+            "description": "Upload avatar for a user. Adjust avatarFile or choose the file manually after import."
+          },
+          "response": []
+        },
+        {
+          "name": "Update User By User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "userId",
+                  "value": "{{userId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "username",
+                  "value": "updated_user",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "654321",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/auth/updatebyuser",
+            "description": "Update username or password for the current user."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Spring Boot - Users",
+      "item": [
+        {
+          "name": "List Users",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/users?page=0&size=10&name={{username}}",
+            "description": "Get paged users."
+          },
+          "response": []
+        },
+        {
+          "name": "Create User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"editor\",\n  \"password\": \"123456\",\n  \"role\": \"USER\",\n  \"avatarUrl\": \"/images/default-avatar.png\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/users",
+            "description": "Create a user."
+          },
+          "response": []
+        },
+        {
+          "name": "Update User",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"editor2\",\n  \"password\": \"654321\",\n  \"role\": \"ADMIN\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/users/{{userId}}",
+            "description": "Update a user by ID."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete User",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/users/{{userId}}",
+            "description": "Delete a user by ID."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Spring Boot - Taxonomy",
+      "item": [
+        {
+          "name": "Get Taxonomy Tree DTO",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/taxonomy",
+            "description": "Get taxonomy tree in DTO format."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Formatted Taxonomy Tree",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/taxonomy/tree",
+            "description": "Get taxonomy tree formatted for the frontend."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Taxonomy",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test species\",\n  \"level\": \"species\",\n  \"depth\": 4,\n  \"parent\": {\n    \"id\": {{taxonomyId}}\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/taxonomy",
+            "description": "Create a taxonomy node."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Taxonomy",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated taxonomy\",\n  \"level\": \"species\",\n  \"depth\": 4,\n  \"children\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/taxonomy/{{taxonomyId}}",
+            "description": "Update a taxonomy node."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Taxonomy",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/taxonomy/{{taxonomyId}}",
+            "description": "Delete a taxonomy node."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Spring Boot - Knowledge",
+      "item": [
+        {
+          "name": "Get Knowledge Tree",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/knowledge/tree",
+            "description": "Get the knowledge taxonomy tree."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Pest Detail",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/knowledge/detail/{{speciesId}}",
+            "description": "Get pest detail by species ID."
+          },
+          "response": []
+        },
+        {
+          "name": "Search Species IDs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/knowledge/search?keyword={{keyword}}",
+            "description": "Search species IDs by keyword."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Spring Boot - Search",
+      "item": [
+        {
+          "name": "Search Pests",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/search?keyword={{keyword}}",
+            "description": "Search pest details by keyword."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Spring Boot - Detection and Preprocess",
+      "item": [
+        {
+          "name": "Identify Pest",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "{{imageFile}}"
+                },
+                {
+                  "key": "algorithm",
+                  "type": "text",
+                  "value": "My-EffNetV2"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/identify",
+            "description": "Upload an image and run identification. Adjust imageFile or choose the file manually after import."
+          },
+          "response": []
+        },
+        {
+          "name": "Preprocess Image",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "{{imageFile}}"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/preprocess/image",
+            "description": "Run image preprocessing. Success returns a Base64 data URL string."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Spring Boot - File Upload",
+      "item": [
+        {
+          "name": "Upload File",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "{{imageFile}}"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/files/upload",
+            "description": "Upload a file to the file test endpoint."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "FastAPI - Service",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{fastapiBaseUrl}}/health",
+            "description": "Check FastAPI model service health."
+          },
+          "response": []
+        },
+        {
+          "name": "Predict",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "{{imageFile}}"
+                }
+              ]
+            },
+            "url": "{{fastapiBaseUrl}}/predict",
+            "description": "Call the FastAPI prediction endpoint directly."
+          },
+          "response": []
+        },
+        {
+          "name": "Preprocess",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "{{imageFile}}"
+                }
+              ]
+            },
+            "url": "{{fastapiBaseUrl}}/preprocess",
+            "description": "Call the FastAPI preprocess endpoint directly."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,221 @@
+SET NAMES utf8mb4;
+SET FOREIGN_KEY_CHECKS = 0;
+
+-- ----------------------------
+-- 用户表 - 保持原有结构
+-- ----------------------------
+DROP TABLE IF EXISTS `user`;
+CREATE TABLE `user` (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '用户ID',
+  `username` varchar(50) NOT NULL COMMENT '用户名',
+  `password` varchar(255) NOT NULL COMMENT '密码（加密存储）',
+  `role` varchar(20) NOT NULL DEFAULT 'USER' COMMENT '用户角色：ADMIN/USER',
+  `avatar_url` varchar(255) DEFAULT '/images/default-avatar.png' COMMENT '头像路径',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_username` (`username`)
+) ENGINE=InnoDB AUTO_INCREMENT=100 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='用户信息表';
+
+-- ----------------------------
+-- 分类学表优化
+-- ----------------------------
+DROP TABLE IF EXISTS `taxonomy`;
+CREATE TABLE `taxonomy` (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '分类ID',
+  `name` varchar(100) NOT NULL COMMENT '分类名称',
+  `scientific_name` varchar(150) DEFAULT NULL COMMENT '学名（拉丁名）',
+  `level` varchar(20) NOT NULL COMMENT '分类级别：order-目，family-科，genus-属，species-种',
+  `parent_id` bigint DEFAULT NULL COMMENT '父级ID',
+  `depth` int NOT NULL COMMENT '层级深度，0为顶层',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_taxonomy_parent_id` (`parent_id`),
+  KEY `idx_taxonomy_parent_level` (`parent_id`, `level`),
+  KEY `idx_taxonomy_level_depth` (`level`, `depth`),
+  CONSTRAINT `fk_taxonomy_parent` FOREIGN KEY (`parent_id`) REFERENCES `taxonomy` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=100 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='生物分类学表';
+
+-- ----------------------------
+-- 图片管理表 - 保持相对简单
+-- ----------------------------
+DROP TABLE IF EXISTS `images`;
+CREATE TABLE `images` (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '图片ID',
+  `type` tinyint NOT NULL COMMENT '图片类型：1-用户头像，2-害虫图片，3-识别上传图',
+  `filename` varchar(255) NOT NULL COMMENT '文件名',
+  `file_path` varchar(500) NOT NULL COMMENT '文件路径',
+  `object_id` bigint NOT NULL COMMENT '关联对象ID（用户ID或害虫ID等）',
+  `upload_date` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '上传时间',
+  `uploader_id` bigint DEFAULT NULL COMMENT '上传者ID',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_images_object_id` (`object_id`),
+  KEY `idx_images_type` (`type`),
+  KEY `idx_images_type_object` (`type`, `object_id`),
+  KEY `idx_images_uploader_date` (`uploader_id`, `upload_date`)
+) ENGINE=InnoDB AUTO_INCREMENT=100 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='图片管理表';
+
+-- ----------------------------
+-- 害虫表 - 添加主图片关联
+-- ----------------------------
+DROP TABLE IF EXISTS `pest`;
+CREATE TABLE `pest` (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '害虫ID',
+  `name` varchar(100) NOT NULL COMMENT '害虫名称',
+  `scientific_name` varchar(150) NOT NULL COMMENT '学名',
+  `morphology` text NOT NULL COMMENT '形态特征描述',
+  `image_path` varchar(500) DEFAULT NULL COMMENT '静态图片或对象存储路径',
+  `species_id` bigint NOT NULL COMMENT '对应的分类学种ID',
+  `risk_level` int NOT NULL DEFAULT 3 COMMENT '危害等级：1-5，越大危害越严重',
+  `main_image_id` bigint DEFAULT NULL COMMENT '主图片ID',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_pest_species_id` (`species_id`),
+  KEY `idx_pest_name` (`name`),
+  KEY `idx_pest_scientific_name` (`scientific_name`),
+  KEY `idx_pest_risk_level` (`risk_level`),
+  KEY `idx_pest_main_image` (`main_image_id`),
+  CONSTRAINT `fk_pest_species` FOREIGN KEY (`species_id`) REFERENCES `taxonomy` (`id`),
+  CONSTRAINT `fk_pest_image` FOREIGN KEY (`main_image_id`) REFERENCES `images` (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=100 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='害虫信息表';
+
+-- ----------------------------
+-- 害虫危害表 - 保持简单结构
+-- ----------------------------
+DROP TABLE IF EXISTS `pest_harms`;
+CREATE TABLE `pest_harms` (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '危害ID',
+  `pest_id` bigint NOT NULL COMMENT '害虫ID',
+  `harm_description` varchar(500) NOT NULL COMMENT '危害描述',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_pest_harms_pest_id` (`pest_id`),
+  CONSTRAINT `fk_harms_pest` FOREIGN KEY (`pest_id`) REFERENCES `pest` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=100 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='害虫危害表';
+
+-- ----------------------------
+-- 防治措施表 - 保持简单结构
+-- ----------------------------
+DROP TABLE IF EXISTS `pest_measures`;
+CREATE TABLE `pest_measures` (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '措施ID',
+  `pest_id` bigint NOT NULL COMMENT '害虫ID',
+  `measure_description` varchar(500) NOT NULL COMMENT '防治措施描述',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_pest_measures_pest_id` (`pest_id`),
+  CONSTRAINT `fk_measures_pest` FOREIGN KEY (`pest_id`) REFERENCES `pest` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=100 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='防治措施表';
+
+-- ----------------------------
+-- 害虫识别结果表优化
+-- ----------------------------
+DROP TABLE IF EXISTS `detection_result`;
+CREATE TABLE `detection_result` (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '识别结果ID',
+  `user_id` bigint NOT NULL COMMENT '用户ID',
+  `image_path` varchar(500) NOT NULL COMMENT '图片路径',
+  `pest_id` bigint DEFAULT NULL COMMENT '识别出的害虫ID',
+  `algorithm` varchar(50) NOT NULL COMMENT '使用的算法',
+  `confidence` float DEFAULT NULL COMMENT '识别置信度',
+  `raw_result` text DEFAULT NULL COMMENT '算法原始 JSON 返回',
+  `detection_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '识别时间',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_detection_user_id` (`user_id`),
+  KEY `idx_detection_pest_id` (`pest_id`),
+  KEY `idx_detection_user_time` (`user_id`, `detection_time`),
+  KEY `idx_detection_time` (`detection_time`),
+  KEY `idx_detection_algorithm_time` (`algorithm`, `detection_time`),
+  CONSTRAINT `fk_detection_user` FOREIGN KEY (`user_id`) REFERENCES `user` (`id`),
+  CONSTRAINT `fk_detection_pest` FOREIGN KEY (`pest_id`) REFERENCES `pest` (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=100 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='害虫识别结果表';
+
+-- ----------------------------
+-- 样例数据
+-- ----------------------------
+
+-- 用户数据
+INSERT INTO `user` (`id`, `username`, `password`, `role`, `avatar_url`, `created_at`) VALUES
+(1, 'admin', '$2a$10$m4PPIUazyeo.sle.xXIlFu.b.qtPqihdUho5YTDalx1hRoVeWBXOW', 'ADMIN', '/images/avatars/admin.jpg', NOW()),
+(2, 'farmer', '$2a$10$5/lAYB9W20X76RjHpQ3l1uwwAP8ZDaHTBz1dHIBe4xbHTw45WNSw.', 'USER', '/images/avatars/farmer.jpg', NOW()),
+(3, 'researcher', '$2a$10$QNX/495pG8nGKNtb4rGU9O6S3W3uw0lwdYuyzduAUI6enJoRIRO92', 'USER', '/images/avatars/researcher.jpg', NOW());
+
+-- 分类学数据（目、科、属、种）
+INSERT INTO `taxonomy` (`id`, `name`, `scientific_name`, `level`, `parent_id`, `depth`) VALUES
+-- 目级别
+(1, '鳞翅目', 'Lepidoptera', 'order', NULL, 0),
+(2, '鞘翅目', 'Coleoptera', 'order', NULL, 0),
+(3, '半翅目', 'Hemiptera', 'order', NULL, 0),
+
+-- 科级别
+(4, '夜蛾科', 'Noctuidae', 'family', 1, 1),
+(5, '天牛科', 'Cerambycidae', 'family', 2, 1),
+(6, '蚜科', 'Aphididae', 'family', 3, 1),
+
+-- 属级别
+(7, '棉铃虫属', 'Helicoverpa', 'genus', 4, 2),
+(8, '松墨天牛属', 'Monochamus', 'genus', 5, 2),
+(9, '蚜虫属', 'Aphis', 'genus', 6, 2),
+
+-- 种级别
+(10, '棉铃虫', 'Helicoverpa armigera', 'species', 7, 3),
+(11, '松墨天牛', 'Monochamus alternatus', 'species', 8, 3),
+(12, '棉蚜', 'Aphis gossypii', 'species', 9, 3);
+
+-- 图片数据
+INSERT INTO `images` (`id`, `type`, `filename`, `file_path`, `object_id`, `upload_date`) VALUES
+(1, 2, 'cotton-bollworm.jpg', '/images/pests/cotton-bollworm.jpg', 1, NOW()),
+(2, 2, 'pine-beetle.jpg', '/images/pests/pine-beetle.jpg', 2, NOW()),
+(3, 2, 'cotton-aphid.jpg', '/images/pests/cotton-aphid.jpg', 3, NOW()),
+(4, 1, 'admin-avatar.jpg', '/images/avatars/admin.jpg', 1, NOW()),
+(5, 1, 'farmer-avatar.jpg', '/images/avatars/farmer.jpg', 2, NOW()),
+(6, 1, 'researcher-avatar.jpg', '/images/avatars/researcher.jpg', 3, NOW());
+
+-- 害虫数据
+INSERT INTO `pest` (`id`, `name`, `scientific_name`, `species_id`, `risk_level`, `morphology`, `image_path`, `main_image_id`) VALUES
+(1, '棉铃虫', 'Helicoverpa armigera', 10, 4, '成虫体长15-20mm，翅展31-40mm，前翅颜色变化较大，雌蛾多黄褐色，雄蛾多灰绿色。前翅外横线外侧有一排黑点，近外缘有一条波状线，中室有肾形斑和圆形斑，其下方有1黑色块斑。后翅灰白色，外缘黑褐色。卵扁球形，直径约0.5mm，初产时乳白色，孵化前变成暗褐色。幼虫体色多变，常见的有绿色、黄绿色、红褐色、黑褐色等。各龄幼虫体表均有黑色疣状突起，背线不显著，亚背线及气门线也不明显，体长约35mm。', '/images/pests/cotton-bollworm.jpg', 1),
+(2, '松墨天牛', 'Monochamus alternatus', 11, 5, '体长15-28mm，体黑褐色，鞘翅具白色斑纹，触角极长，雄性可达体长的2倍以上，雌性略超过体长。卵白色，长圆柱形。幼虫乳白色，老熟幼虫体长可达50mm。主要分布于我国长江以南松树生长地区，是松材线虫病的重要传播媒介。', '/images/pests/pine-beetle.jpg', 2),
+(3, '棉蚜', 'Aphis gossypii', 12, 3, '小型软体昆虫，体长1.5-2mm，体呈椭圆形，黄绿至暗绿色不等。触角6节，管状突和尾片较短。有翅型和无翅型，无翅型较为常见。在作物生长季节，以孤雌生殖方式繁殖，繁殖速度极快。', '/images/pests/cotton-aphid.jpg', 3);
+
+-- 害虫危害数据
+INSERT INTO `pest_harms` (`pest_id`, `harm_description`) VALUES
+(1, '主要危害棉花的蕾、花、铃'),
+(1, '幼虫蛀入嫩梢，蕾、铃内取食，造成落花落铃'),
+(1, '导致棉花纤维品质下降，产量降低'),
+(1, '严重时造成30%-40%的减产'),
+(2, '成虫取食松针，咬食树皮'),
+(2, '幼虫蛀入木质部，形成蛀道，切断输导组织'),
+(2, '是松材线虫病的主要传播媒介，可导致松树迅速枯死'),
+(3, '直接吸食植物汁液，导致叶片卷曲、皱缩'),
+(3, '分泌蜜露，引起煤污病'),
+(3, '是多种植物病毒病的重要传播媒介');
+
+-- 防治措施数据
+INSERT INTO `pest_measures` (`pest_id`, `measure_description`) VALUES
+(1, '使用黑光灯诱杀成虫，减少田间虫口密度'),
+(1, '合理轮作，减少虫源基数'),
+(1, '在幼虫低龄期喷施高效氯氰菊酯等药剂'),
+(1, '保护并利用天敌如赤眼蜂等控制虫口密度'),
+(1, '生物农药如苏云金杆菌可提供环保防治方案'),
+(2, '及时清除病死木和虫木，减少虫源'),
+(2, '使用诱木和诱芯诱杀成虫'),
+(2, '释放天敌昆虫'),
+(2, '喷洒噻虫啉等药剂防治成虫'),
+(3, '选用抗性品种，增强作物抗性'),
+(3, '释放七星瓢虫等天敌昆虫'),
+(3, '合理密植，适当增施钾肥，增强植株抵抗力'),
+(3, '发生初期可喷施吡虫啉、噻虫嗪等药剂');
+
+-- 示例用户识别记录
+INSERT INTO `detection_result` (`user_id`, `image_path`, `pest_id`, `algorithm`, `confidence`, `detection_time`) VALUES
+(2, '/uploads/detection/detect-user2-1.jpg', 1, 'YOLOv8', 0.92, '2025-03-15 10:31:05'),
+(2, '/uploads/detection/detect-user2-2.jpg', 3, 'YOLOv5', 0.87, '2025-03-16 11:46:30'),
+(3, '/uploads/detection/detect-user3-1.jpg', 2, 'YOLOv4', 0.89, '2025-03-17 09:21:15');
+
+SET FOREIGN_KEY_CHECKS = 1;

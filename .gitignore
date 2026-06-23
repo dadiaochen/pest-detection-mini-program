@@ -1,0 +1,75 @@
+HELP.md
+backtree.txt
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+
+### Runtime Files ###
+var/
+logs/
+*.log
+
+### Local archives / release packages ###
+pests_soft_copyright_clean_*/
+pests_soft_copyright_clean_*.zip
+*.zip
+
+### Frontend ###
+pest_front/node_modules/
+pest_front/dist/
+pest_front/project.private.config.json
+pest_front/src/project.private.config.json
+pest_front/cloudfunctions/**/node_modules/
+pest_front/assets-archive/
+pest_front/src/static/*
+!pest_front/src/static/README.md
+
+### Algorithm ###
+algorithm/__pycache__/
+algorithm/.venv/
+algorithm/venv/
+algorithm/**/*.pyc
+algorithm/**/*.pth
+algorithm/**/*.pt
+algorithm/**/*.onnx
+algorithm/**/*.engine
+algorithm/**/*.weights
+algorithm/images/
+algorithm/result/
+algorithm/map_out/
+algorithm/map_outnew/
+algorithm/datasets/
+
+### Image assets kept out of the public repository ###
+src/main/resources/static/banner.jpg
+src/main/resources/static/images/*
+!src/main/resources/static/images/README.md

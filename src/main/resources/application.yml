@@ -1,0 +1,49 @@
+﻿server:
+  port: 8081
+
+spring:
+  security:
+    enabled: false
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://localhost:3306/pest}
+    username: ${SPRING_DATASOURCE_USERNAME:root}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: ${SPRING_JPA_DDL_AUTO:update}
+    show-sql: ${SPRING_JPA_SHOW_SQL:false}
+  jwt:
+    secret: ${PEST_JWT_SECRET:change-me-in-production}
+    expiration: ${PEST_JWT_EXPIRATION:86400}
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 10MB
+      max-request-size: 20MB
+      file-size-threshold: 2MB
+      resolve-lazily: false
+
+logging:
+  level:
+    com.example.pests: ${LOG_LEVEL_APP:INFO}
+    org.hibernate.SQL: ${LOG_LEVEL_SQL:WARN}
+
+app:
+  upload-dir: ${PEST_UPLOAD_DIR:var/www/pest/images}
+  inference:
+    mode: ${PEST_INFERENCE_MODE:fastapi}
+    fastapi-base-url: ${PEST_FASTAPI_BASE_URL:http://127.0.0.1:8000}
+    predict-path: ${PEST_FASTAPI_PREDICT_PATH:/predict}
+    preprocess-path: ${PEST_FASTAPI_PREPROCESS_PATH:/preprocess}
+    connect-timeout-ms: ${PEST_FASTAPI_CONNECT_TIMEOUT_MS:3000}
+    read-timeout-ms: ${PEST_FASTAPI_READ_TIMEOUT_MS:120000}
+    python-exec: ${PEST_PYTHON_EXEC:}
+
+my:
+  images:
+    realpath: ${PEST_STATIC_IMAGES_DIR:src/main/resources/static/images}
+    serverpath: ${PEST_STATIC_IMAGES_PATH:/images}
